@@ -10,34 +10,34 @@ const Usuario = function(usuario) {
 };
 
 Usuario.get_usuario = (usuario, results) =>{
-    let query = "SELECT * FROM tb_usuario";
-
-    query+= " WHERE TRUE"
+    let query = "SELECT * FROM tb_usuario WHERE ativo";
+    const valores = [];
 
     if(usuario){
-        query +=usuario.nome?` AND nome ILIKE '%${usuario.nome}%' `:'';
-        query +=usuario.email?` AND email ILIKE '%${usuario.email}%' `:'';
-        query +=usuario.telefone?` AND telefone ILIKE '%${usuario.telefone}%' `:'';
+        // o nome da coluna vem desta lista fixa; o valor vai sempre como parâmetro
+        for (const coluna of ["nome", "email", "telefone"]) {
+            if (usuario[coluna]) {
+                valores.push(`%${usuario[coluna]}%`);
+                query += ` AND ${coluna} ILIKE $${valores.length}`;
+            }
+        }
     }
-    query+= " AND ativo ORDER BY id ASC;";
-    sql.query(query, (err, res) =>{
+    query += " ORDER BY id ASC";
+    sql.query(query, valores, (err, res) =>{
         if(err){
             console.log(err);
             results(null, err);
             return;
         }
-        results(null, res.rows);  
+        results(null, res.rows);
     });
 };
 
 Usuario.update_usuario = (usuario, results) => {
     sql.query(
-        `UPDATE tb_usuario SET nome='${usuario.nome}', 
-                               email='${usuario.email}', 
-                               telefone='${usuario.telefone}',
-                               coordenada_x='${usuario.coordenada_x}',
-                               coordenada_y='${usuario.coordenada_y}'
-        WHERE id= '${usuario.id}'`,
+        `UPDATE tb_usuario SET nome=$1, email=$2, telefone=$3, coordenada_x=$4, coordenada_y=$5
+        WHERE id=$6`,
+        [usuario.nome, usuario.email, usuario.telefone, usuario.coordenada_x, usuario.coordenada_y, usuario.id],
         (err, res) => {
             if (err) {
                 console.error(err);
@@ -55,25 +55,24 @@ Usuario.update_usuario = (usuario, results) => {
 };
 
 Usuario.create_usuario = (usuario, results) => {
-    const query = `INSERT INTO tb_usuario (nome, email, telefone, coordenada_x, coordenada_y) 
-    VALUES('${usuario.nome}', 
-           '${usuario.email}',
-           '${usuario.telefone}',
-           '${usuario.coordenada_x}',
-           '${usuario.coordenada_y}') RETURNING *`;
-    sql.query(query, (err, res) =>{
+    const query = `INSERT INTO tb_usuario (nome, email, telefone, coordenada_x, coordenada_y)
+    VALUES($1, $2, $3, $4, $5) RETURNING *`;
+    const valores = [usuario.nome, usuario.email, usuario.telefone, usuario.coordenada_x, usuario.coordenada_y];
+    sql.query(query, valores, (err, res) =>{
         if(err) {
             console.error(err);
-            results(null, err);
+            results(err, null);
+            return;
         }
         console.log("Usuario criado com sucesso");
-        results(null, res.rows); 
+        results(null, res.rows);
     });
 };
 
 Usuario.delete_usuario = (id, results) => {
     sql.query(
-        `UPDATE tb_usuario SET ativo = false WHERE id = '${id}'`,
+        "UPDATE tb_usuario SET ativo = false WHERE id = $1",
+        [id],
         (err, res) => {
             if (err) {
                 console.error(err);

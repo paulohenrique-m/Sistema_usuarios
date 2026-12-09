@@ -1,13 +1,10 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
 const { Client } = require('pg');
 
-// Configurações da conexão
-const client = new Client({
-  user: 'paulo',
-  host: 'localhost',
-  database: 'postgres',
-  password: '3006paulo',
-  port: 5432,
-});
+// A conexão é configurada pelas variáveis PGHOST, PGPORT, PGUSER, PGPASSWORD e PGDATABASE
+// (lidas pelo próprio pg). Veja server/.env.example.
+const client = new Client();
 
 client.connect()
   .then(() => console.log('Conectado ao banco de dados'))

@@ -62,7 +62,7 @@ CREATE TABLE tb_usuario (
 
 ### 3. Configurar a conexão
 
-Ajuste usuário, senha e banco em `server/app/models/db.js`.
+Copie `server/.env.example` para `server/.env` e preencha usuário, senha e banco.
 
 ### 4. Gerar a interface
 
@@ -106,7 +106,6 @@ Exemplo de corpo para criação:
 
 ## Próximos passos
 
-- Consultas parametrizadas e validação de entrada
-- Configuração por variáveis de ambiente
+- Validação de entrada
 - Rotas no padrão REST (`PUT`, `DELETE`) e códigos HTTP corretos
 - Migrations, testes automatizados e Docker Compose
