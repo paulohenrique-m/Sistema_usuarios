@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Usuários
 
-API REST em **Node.js + Express** com **PostgreSQL** para cadastro de usuários, com interface em **React** e cálculo de uma rota de visitas a partir das coordenadas de cada usuário.
+API REST em **TypeScript, Node.js e Express** com **PostgreSQL** para cadastro de usuários, com interface em **React + TypeScript** e cálculo de uma rota de visitas a partir das coordenadas de cada usuário.
 
 > Projeto de estudo, feito para execução local. Não está pronto para produção (veja [Próximos passos](#próximos-passos)).
 
@@ -15,17 +15,18 @@ API REST em **Node.js + Express** com **PostgreSQL** para cadastro de usuários,
 
 | Camada | Tecnologias |
 |---|---|
-| API | Node.js, Express, node-postgres (`pg`) |
+| API | TypeScript, Node.js, Express, node-postgres (`pg`) |
 | Banco de dados | PostgreSQL |
-| Interface | React, Axios, React Modal |
+| Interface | TypeScript, React, Axios, React Modal |
 
 ## Estrutura
 
 ```
-├── client/                 # interface React
+├── client/                 # interface React (TypeScript)
 ├── server/
-│   ├── server.js           # entrada da aplicação
+│   ├── server.ts           # entrada da aplicação
 │   └── app/
+│       ├── types.ts        # tipos compartilhados da API
 │       ├── routes/         # definição das rotas
 │       ├── controllers/    # tratamento das requisições
 │       └── models/         # acesso ao banco e cálculo de rota
@@ -79,6 +80,8 @@ cd ../server
 npm install
 npm start
 ```
+
+Durante o desenvolvimento, use `npm run dev` para reiniciar a cada alteração. `npm run typecheck` confere os tipos (em `server/` e em `client/`).
 
 Acesse <http://localhost:5000>.
 

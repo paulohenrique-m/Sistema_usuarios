@@ -2,16 +2,17 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Home.css';
 import Modal from 'react-modal';
+import { Ponto, Usuario, UsuarioForm } from '../types';
 
 const Home = () => {
-  const [usuarios, setUsuarios] = useState([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [nomeFiltro, setNomeFiltro] = useState('');
   const [emailFiltro, setEmailFiltro] = useState('');
   const [telefoneFiltro, setTelefoneFiltro] = useState('');
   const [modalAberto, setModalAberto] = useState(false);
   const [modalRota, setModalRota] = useState(false);
-  const [rotasOtimizadas, setRotasOtimizadas] = useState([]);
-  const [usuarioAtual, setUsuarioAtual] = useState({
+  const [rotasOtimizadas, setRotasOtimizadas] = useState<Ponto[]>([]);
+  const [usuarioAtual, setUsuarioAtual] = useState<UsuarioForm>({
     id: null,
     nome: '',
     email: '',
@@ -19,7 +20,7 @@ const Home = () => {
     coordenada_x: '',
     coordenada_y: ''
   });
-  const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [usuarioEditando, setUsuarioEditando] = useState<Usuario | null>(null);
   const [adicionandoUsuario, setAdicionandoUsuario] = useState(false);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ const Home = () => {
       });
   };
 
-  const handleAbrirModal = (usuario) => {
+  const handleAbrirModal = (usuario: Usuario | null) => {
     // modal pode adicionar ou modificar o usuario
     if (usuario) {
       setUsuarioEditando(usuario);
@@ -99,18 +100,14 @@ const Home = () => {
     handleListaLimpa();
   };
 
-  const handleInserirModal = (e) => {
+  const handleInserirModal = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setUsuarioAtual({ ...usuarioAtual, [name]: value });
   };
 
   const handleModificarUsuario = () => {
-    axios.post(`/usuarios/update_usuario`, usuarioAtual)
-      .then(res => {
-        const index = usuarios.findIndex(u => u.id === usuarioAtual.id);
-        const novosUsuarios = [...usuarios];
-        novosUsuarios[index] = res.data;
-        setUsuarios(novosUsuarios);
+    axios.post('/usuarios/update_usuario', usuarioAtual)
+      .then(() => {
         handleFecharModal();
       })
       .catch(err => {
@@ -119,9 +116,8 @@ const Home = () => {
   };
 
   const handleAdicionarUsuario = () => {
-    axios.post(`/usuarios/add_usuario`, usuarioAtual)
-      .then(res => {
-        setUsuarios([...usuarios, res.data]);
+    axios.post('/usuarios/add_usuario', usuarioAtual)
+      .then(() => {
         handleFecharModal();
       })
       .catch(err => {
@@ -129,7 +125,7 @@ const Home = () => {
       });
   };
 
-  const handleDeleteUsuario = (id) => {
+  const handleDeleteUsuario = (id: number) => {
     axios.post('/usuarios/delete_usuario', { id })
       .then(() => {
         setUsuarios(usuarios.filter(usuario => usuario.id !== id));
